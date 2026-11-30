@@ -9,6 +9,7 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/reflection"
 
+	clientconfigv1 "app-config-service/gen/proto/clientconfig/v1"
 	"app-config-service/internal/application/port"
 	grpchealth "app-config-service/internal/interfaces/grpc/health"
 	"app-config-service/internal/interfaces/grpc/interceptor"
@@ -26,7 +27,12 @@ type ServerConfig struct {
 	KeepalivePermitWithoutStream bool
 }
 
-func NewServer(cfg ServerConfig, checker port.HealthChecker) *gogrpc.Server {
+type Services struct {
+	Health       port.HealthChecker
+	ClientConfig clientconfigv1.ClientConfigServiceServer
+}
+
+func NewServer(cfg ServerConfig, services Services) *gogrpc.Server {
 	authCfg := interceptor.AuthConfig{
 		APIKey:            cfg.APIKey,
 		ReflectionEnabled: cfg.ReflectionEnabled,
@@ -60,7 +66,10 @@ func NewServer(cfg ServerConfig, checker port.HealthChecker) *gogrpc.Server {
 	}
 
 	srv := gogrpc.NewServer(opts...)
-	healthpb.RegisterHealthServer(srv, grpchealth.NewHandler(checker))
+	healthpb.RegisterHealthServer(srv, grpchealth.NewHandler(services.Health))
+	if services.ClientConfig != nil {
+		clientconfigv1.RegisterClientConfigServiceServer(srv, services.ClientConfig)
+	}
 	if cfg.ReflectionEnabled {
 		reflection.Register(srv)
 	}
