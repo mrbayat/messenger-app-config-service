@@ -30,7 +30,12 @@ fmt:
 	@cd src && gofmt -s -w ./cmd ./internal
 
 proto:
-	@echo "no proto files configured yet"
+	@mkdir -p src/gen/proto
+	@protoc \
+		-I src/proto \
+		--go_out=src/gen/proto --go_opt=paths=source_relative \
+		--go-grpc_out=src/gen/proto --go-grpc_opt=paths=source_relative \
+		src/proto/clientconfig/v1/client_config.proto
 
 migrate-up:
 	@cd src && go run ./cmd/migrate -cmd up -path file://migrations
