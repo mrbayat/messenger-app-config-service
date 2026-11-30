@@ -11,8 +11,7 @@ service ClientConfigService {
 }
 
 message GetActiveClientConfigRequest {
-  string platform = 1;
-  int64 if_none_match_version = 2;
+  int64 if_none_match_version = 1;
 }
 
 message GetActiveClientConfigResponse {

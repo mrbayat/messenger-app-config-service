@@ -2,13 +2,17 @@ package clientconfig
 
 import (
 	"context"
+	"strings"
 
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	clientconfigv1 "app-config-service/gen/proto/clientconfig/v1"
 	appclientconfig "app-config-service/internal/application/clientconfig"
 	domerr "app-config-service/internal/domain/errors"
 )
+
+const clientPlatformMetadataKey = "x-client-platform"
 
 type Handler struct {
 	clientconfigv1.UnimplementedClientConfigServiceServer
@@ -27,8 +31,13 @@ func (h *Handler) GetActiveClientConfig(
 		return nil, domerr.Validation("request is required")
 	}
 
+	platform, err := extractClientPlatform(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	out, err := h.getActive.Execute(ctx, appclientconfig.GetActiveInput{
-		Platform:           req.GetPlatform(),
+		Platform:           platform,
 		IfNoneMatchVersion: req.GetIfNoneMatchVersion(),
 	})
 	if err != nil {
@@ -48,4 +57,16 @@ func (h *Handler) GetActiveClientConfig(
 		}
 	}
 	return resp, nil
+}
+
+func extractClientPlatform(ctx context.Context) (string, error) {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return "", domerr.Validation("x-client-platform header is required")
+	}
+	values := md.Get(clientPlatformMetadataKey)
+	if len(values) == 0 || strings.TrimSpace(values[0]) == "" {
+		return "", domerr.Validation("x-client-platform header is required")
+	}
+	return values[0], nil
 }

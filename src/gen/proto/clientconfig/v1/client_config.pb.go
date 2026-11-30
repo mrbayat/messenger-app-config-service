@@ -24,8 +24,7 @@ const (
 
 type GetActiveClientConfigRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	Platform           string                 `protobuf:"bytes,1,opt,name=platform,proto3" json:"platform,omitempty"`
-	IfNoneMatchVersion int64                  `protobuf:"varint,2,opt,name=if_none_match_version,json=ifNoneMatchVersion,proto3" json:"if_none_match_version,omitempty"`
+	IfNoneMatchVersion int64                  `protobuf:"varint,1,opt,name=if_none_match_version,json=ifNoneMatchVersion,proto3" json:"if_none_match_version,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -58,13 +57,6 @@ func (x *GetActiveClientConfigRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetActiveClientConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetActiveClientConfigRequest) Descriptor() ([]byte, []int) {
 	return file_clientconfig_v1_client_config_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *GetActiveClientConfigRequest) GetPlatform() string {
-	if x != nil {
-		return x.Platform
-	}
-	return ""
 }
 
 func (x *GetActiveClientConfigRequest) GetIfNoneMatchVersion() int64 {
@@ -162,10 +154,9 @@ var File_clientconfig_v1_client_config_proto protoreflect.FileDescriptor
 
 const file_clientconfig_v1_client_config_proto_rawDesc = "" +
 	"\n" +
-	"#clientconfig/v1/client_config.proto\x12\x16messenger.appconfig.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"m\n" +
-	"\x1cGetActiveClientConfigRequest\x12\x1a\n" +
-	"\bplatform\x18\x01 \x01(\tR\bplatform\x121\n" +
-	"\x15if_none_match_version\x18\x02 \x01(\x03R\x12ifNoneMatchVersion\"\xec\x01\n" +
+	"#clientconfig/v1/client_config.proto\x12\x16messenger.appconfig.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"Q\n" +
+	"\x1cGetActiveClientConfigRequest\x121\n" +
+	"\x15if_none_match_version\x18\x01 \x01(\x03R\x12ifNoneMatchVersion\"\xec\x01\n" +
 	"\x1dGetActiveClientConfigResponse\x12!\n" +
 	"\fnot_modified\x18\x01 \x01(\bR\vnotModified\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x18\n" +
