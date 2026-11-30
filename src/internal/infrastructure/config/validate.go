@@ -67,9 +67,6 @@ func (g GRPCConfig) validate() []string {
 	if err := validatePort("grpc.port", g.Port); err != nil {
 		errs = append(errs, err.Error())
 	}
-	if strings.TrimSpace(g.APIKey) == "" {
-		errs = append(errs, "grpc API key is required")
-	}
 	if g.MaxRecvMsgSize <= 0 {
 		errs = append(errs, "grpc.max_recv_msg_size must be > 0")
 	}

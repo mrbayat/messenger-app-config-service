@@ -2,7 +2,6 @@ package interceptor
 
 import (
 	"context"
-	"crypto/subtle"
 	"log/slog"
 	"strings"
 
@@ -11,16 +10,16 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	"app-config-service/internal/application/identity"
 )
 
 const (
-	apiKeyMetadataKey       = "x-api-key"
 	healthServicePrefix     = "/grpc.health.v1.Health/"
 	reflectionServicePrefix = "/grpc.reflection."
 )
 
 type AuthConfig struct {
-	APIKey            string
 	ReflectionEnabled bool
 }
 
@@ -58,35 +57,32 @@ func authenticate(ctx context.Context, cfg AuthConfig, method string) (context.C
 	if isExemptMethod(method, cfg.ReflectionEnabled) {
 		return ctx, nil
 	}
-	if err := validateAPIKey(ctx, cfg.APIKey, method); err != nil {
+	userID, err := extractUserID(ctx, method)
+	if err != nil {
 		return ctx, err
 	}
-	return ctx, nil
+	return identity.WithUserID(ctx, userID), nil
 }
 
-func validateAPIKey(ctx context.Context, expectedKey, method string) error {
-	if strings.TrimSpace(expectedKey) == "" {
-		logAuthFailure(ctx, method, "auth_not_configured")
-		return status.Error(codes.Unauthenticated, "API key authentication is not configured")
-	}
-
+func extractUserID(ctx context.Context, method string) (string, error) {
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
 		logAuthFailure(ctx, method, "missing_metadata")
-		return status.Error(codes.Unauthenticated, "metadata is not provided")
+		return "", status.Error(codes.Unauthenticated, "metadata is not provided")
 	}
 
-	keys := md.Get(apiKeyMetadataKey)
-	if len(keys) == 0 || keys[0] == "" {
-		logAuthFailure(ctx, method, "missing_api_key")
-		return status.Error(codes.Unauthenticated, "API key is not provided")
+	values := md.Get(userIDMetadataKey)
+	if len(values) == 0 {
+		logAuthFailure(ctx, method, "missing_user_id")
+		return "", status.Error(codes.Unauthenticated, "user id is not provided")
 	}
 
-	if subtle.ConstantTimeCompare([]byte(keys[0]), []byte(expectedKey)) != 1 {
-		logAuthFailure(ctx, method, "invalid_api_key")
-		return status.Error(codes.Unauthenticated, "invalid API key")
+	userID := strings.TrimSpace(values[0])
+	if userID == "" {
+		logAuthFailure(ctx, method, "empty_user_id")
+		return "", status.Error(codes.Unauthenticated, "user id is empty")
 	}
-	return nil
+	return userID, nil
 }
 
 func isExemptMethod(method string, reflectionEnabled bool) bool {

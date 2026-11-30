@@ -4,7 +4,6 @@ type Secrets struct {
 	Postgres PostgresSecrets
 	Redis    RedisSecrets
 	Otel     OtelSecrets
-	GRPC     GRPCSecrets
 }
 
 type PostgresSecrets struct {
@@ -28,8 +27,4 @@ type RedisSecrets struct {
 type OtelSecrets struct {
 	ExporterOTLPEndpoint string `vault:"shared/otel:OTEL_EXPORTER_OTLP_ENDPOINT"`
 	ServiceVersion       string `vault:"shared/otel:OTEL_SERVICE_VERSION"`
-}
-
-type GRPCSecrets struct {
-	APIKey string `vault:"self/config:GRPC_API_KEY"`
 }

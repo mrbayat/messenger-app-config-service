@@ -73,7 +73,6 @@ func run() error {
 	printSecret("Redis.DB", cfg.Secrets.Redis.DB)
 	printSecret("Otel.ExporterOTLPEndpoint", cfg.Secrets.Otel.ExporterOTLPEndpoint)
 	printSecret("Otel.ServiceVersion", cfg.Secrets.Otel.ServiceVersion)
-	printSecret("GRPC.APIKey", cfg.Secrets.GRPC.APIKey)
 	fmt.Println("revoked: ok")
 	return nil
 }

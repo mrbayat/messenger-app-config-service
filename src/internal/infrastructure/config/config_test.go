@@ -38,7 +38,6 @@ func validTestConfig() *Config {
 			KeepaliveTimeout:             Duration(20 * time.Second),
 			KeepaliveMinTime:             Duration(30 * time.Second),
 			KeepalivePermitWithoutStream: true,
-			APIKey:                       "test-api-key",
 		},
 		Health: HealthConfig{
 			ProbeTimeout: Duration(3 * time.Second),
@@ -233,9 +232,6 @@ func TestRepositoryYAMLConfigs_ParseAndValidate(t *testing.T) {
 		Otel: OtelSecrets{
 			ExporterOTLPEndpoint: "http://127.0.0.1:4317",
 			ServiceVersion:       "0.1.0-test",
-		},
-		GRPC: GRPCSecrets{
-			APIKey: "test-api-key",
 		},
 	}
 

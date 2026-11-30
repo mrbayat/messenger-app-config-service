@@ -74,7 +74,6 @@ func (a *App) initGRPC() error {
 
 func mapGRPCConfig(cfg config.GRPCConfig) grpciface.ServerConfig {
 	return grpciface.ServerConfig{
-		APIKey:                       cfg.APIKey,
 		MaxRecvMsgSize:               cfg.MaxRecvMsgSize,
 		MaxSendMsgSize:               cfg.MaxSendMsgSize,
 		MaxConcurrentStreams:         cfg.MaxConcurrentStreams,

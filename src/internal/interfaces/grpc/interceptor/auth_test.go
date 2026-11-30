@@ -8,89 +8,74 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	"app-config-service/internal/application/identity"
 )
-
-type fakeServerStream struct {
-	grpc.ServerStream
-	ctx context.Context
-}
-
-func (f *fakeServerStream) Context() context.Context { return f.ctx }
 
 func TestUnaryAuth(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name              string
-		cfg               AuthConfig
-		method            string
-		ctx               context.Context
-		wantCode          codes.Code
-		expectHandlerCall bool
+		name       string
+		cfg        AuthConfig
+		method     string
+		md         metadata.MD
+		wantCode   codes.Code
+		wantUserID string
 	}{
 		{
-			name:              "health method exempt without metadata",
-			cfg:               AuthConfig{APIKey: "secret", ReflectionEnabled: false},
-			method:            "/grpc.health.v1.Health/Check",
-			ctx:               context.Background(),
-			wantCode:          codes.OK,
-			expectHandlerCall: true,
+			name:       "valid x-user-id injects user into context",
+			cfg:        AuthConfig{},
+			method:     "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
+			md:         metadata.Pairs("x-user-id", "user-123"),
+			wantCode:   codes.OK,
+			wantUserID: "user-123",
 		},
 		{
-			name:              "reflection exempt when enabled",
-			cfg:               AuthConfig{APIKey: "secret", ReflectionEnabled: true},
-			method:            "/grpc.reflection.v1.ServerReflection/ServerReflectionInfo",
-			ctx:               context.Background(),
-			wantCode:          codes.OK,
-			expectHandlerCall: true,
+			name:       "x-user-id is trimmed",
+			cfg:        AuthConfig{},
+			method:     "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
+			md:         metadata.Pairs("x-user-id", "  user-456  "),
+			wantCode:   codes.OK,
+			wantUserID: "user-456",
 		},
 		{
-			name:              "reflection blocked when disabled",
-			cfg:               AuthConfig{APIKey: "secret", ReflectionEnabled: false},
-			method:            "/grpc.reflection.v1.ServerReflection/ServerReflectionInfo",
-			ctx:               context.Background(),
-			wantCode:          codes.Unauthenticated,
-			expectHandlerCall: false,
+			name:     "missing metadata rejected",
+			cfg:      AuthConfig{},
+			method:   "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
+			wantCode: codes.Unauthenticated,
 		},
 		{
-			name:              "missing metadata rejected",
-			cfg:               AuthConfig{APIKey: "secret"},
-			method:            "/appconfig.v1.ConfigService/GetConfig",
-			ctx:               context.Background(),
-			wantCode:          codes.Unauthenticated,
-			expectHandlerCall: false,
+			name:     "missing x-user-id rejected",
+			cfg:      AuthConfig{},
+			method:   "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
+			md:       metadata.Pairs("other", "val"),
+			wantCode: codes.Unauthenticated,
 		},
 		{
-			name:              "missing api key rejected",
-			cfg:               AuthConfig{APIKey: "secret"},
-			method:            "/appconfig.v1.ConfigService/GetConfig",
-			ctx:               metadata.NewIncomingContext(context.Background(), metadata.Pairs("other", "val")),
-			wantCode:          codes.Unauthenticated,
-			expectHandlerCall: false,
+			name:     "empty x-user-id rejected",
+			cfg:      AuthConfig{},
+			method:   "/messenger.appconfig.v1.ClientConfigService/GetActiveClientConfig",
+			md:       metadata.Pairs("x-user-id", "   "),
+			wantCode: codes.Unauthenticated,
 		},
 		{
-			name:              "wrong api key rejected",
-			cfg:               AuthConfig{APIKey: "secret"},
-			method:            "/appconfig.v1.ConfigService/GetConfig",
-			ctx:               metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-api-key", "wrong")),
-			wantCode:          codes.Unauthenticated,
-			expectHandlerCall: false,
+			name:     "health check exempt",
+			cfg:      AuthConfig{},
+			method:   "/grpc.health.v1.Health/Check",
+			wantCode: codes.OK,
 		},
 		{
-			name:              "valid api key allowed",
-			cfg:               AuthConfig{APIKey: "secret"},
-			method:            "/appconfig.v1.ConfigService/GetConfig",
-			ctx:               metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-api-key", "secret")),
-			wantCode:          codes.OK,
-			expectHandlerCall: true,
+			name:     "reflection exempt when enabled",
+			cfg:      AuthConfig{ReflectionEnabled: true},
+			method:   "/grpc.reflection.v1.ServerReflection/ServerReflectionInfo",
+			wantCode: codes.OK,
 		},
 		{
-			name:              "unconfigured api key rejected",
-			cfg:               AuthConfig{APIKey: ""},
-			method:            "/appconfig.v1.ConfigService/GetConfig",
-			ctx:               metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-api-key", "secret")),
-			wantCode:          codes.Unauthenticated,
-			expectHandlerCall: false,
+			name:     "reflection rejected when disabled",
+			cfg:      AuthConfig{ReflectionEnabled: false},
+			method:   "/grpc.reflection.v1.ServerReflection/ServerReflectionInfo",
+			wantCode: codes.Unauthenticated,
 		},
 	}
 
@@ -99,54 +84,28 @@ func TestUnaryAuth(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			called := false
-			ic := UnaryAuth(tc.cfg)
-			_, err := ic(tc.ctx, nil, &grpc.UnaryServerInfo{FullMethod: tc.method}, func(context.Context, any) (any, error) {
-				called = true
-				return "ok", nil
-			})
-
-			if called != tc.expectHandlerCall {
-				t.Fatalf("handler called = %v, want %v", called, tc.expectHandlerCall)
+			ctx := context.Background()
+			if tc.md != nil {
+				ctx = metadata.NewIncomingContext(ctx, tc.md)
 			}
+
+			var gotUserID string
+			_, err := UnaryAuth(tc.cfg)(
+				ctx,
+				nil,
+				&grpc.UnaryServerInfo{FullMethod: tc.method},
+				func(ctx context.Context, _ any) (any, error) {
+					gotUserID, _ = identity.UserIDFromContext(ctx)
+					return "ok", nil
+				},
+			)
+
 			if got := status.Code(err); got != tc.wantCode {
-				t.Fatalf("status code = %v, want %v (err=%v)", got, tc.wantCode, err)
+				t.Fatalf("status.Code(err) = %v, want %v (err=%v)", got, tc.wantCode, err)
+			}
+			if tc.wantCode == codes.OK && gotUserID != tc.wantUserID {
+				t.Fatalf("UserIDFromContext = %q, want %q", gotUserID, tc.wantUserID)
 			}
 		})
 	}
-}
-
-func TestStreamAuth(t *testing.T) {
-	t.Parallel()
-
-	ic := StreamAuth(AuthConfig{APIKey: "secret", ReflectionEnabled: false})
-
-	t.Run("rejects invalid api key", func(t *testing.T) {
-		t.Parallel()
-		ss := &fakeServerStream{
-			ctx: metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-api-key", "bad")),
-		}
-		err := ic(nil, ss, &grpc.StreamServerInfo{FullMethod: "/appconfig.v1.ConfigService/Watch"}, func(any, grpc.ServerStream) error {
-			t.Fatalf("handler should not be called")
-			return nil
-		})
-		if status.Code(err) != codes.Unauthenticated {
-			t.Fatalf("got code %v, want Unauthenticated", status.Code(err))
-		}
-	})
-
-	t.Run("allows valid api key", func(t *testing.T) {
-		t.Parallel()
-		called := false
-		ss := &fakeServerStream{
-			ctx: metadata.NewIncomingContext(context.Background(), metadata.Pairs("x-api-key", "secret")),
-		}
-		err := ic(nil, ss, &grpc.StreamServerInfo{FullMethod: "/appconfig.v1.ConfigService/Watch"}, func(any, grpc.ServerStream) error {
-			called = true
-			return nil
-		})
-		if err != nil || !called {
-			t.Fatalf("expected handler call without error, called=%v err=%v", called, err)
-		}
-	})
 }

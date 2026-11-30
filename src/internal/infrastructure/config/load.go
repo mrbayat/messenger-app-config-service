@@ -118,8 +118,6 @@ func (c *Config) applySecrets(s Secrets) error {
 		c.Postgres.Replica.Port = port
 	}
 
-	c.GRPC.APIKey = s.GRPC.APIKey
-
 	endpoint, fromHTTPS := NormalizeOTLPEndpoint(s.Otel.ExporterOTLPEndpoint)
 	c.Otel.OTLPEndpoint = endpoint
 	c.Otel.ServiceVersion = strings.TrimSpace(s.Otel.ServiceVersion)

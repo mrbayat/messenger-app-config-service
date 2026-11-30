@@ -16,7 +16,6 @@ import (
 )
 
 type ServerConfig struct {
-	APIKey                       string
 	MaxRecvMsgSize               int
 	MaxSendMsgSize               int
 	MaxConcurrentStreams         uint32
@@ -34,7 +33,6 @@ type Services struct {
 
 func NewServer(cfg ServerConfig, services Services) *gogrpc.Server {
 	authCfg := interceptor.AuthConfig{
-		APIKey:            cfg.APIKey,
 		ReflectionEnabled: cfg.ReflectionEnabled,
 	}
 

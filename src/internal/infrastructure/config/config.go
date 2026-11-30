@@ -50,8 +50,6 @@ type GRPCConfig struct {
 	KeepaliveTimeout             Duration `yaml:"keepalive_timeout"`
 	KeepaliveMinTime             Duration `yaml:"keepalive_min_time"`
 	KeepalivePermitWithoutStream bool     `yaml:"keepalive_permit_without_stream"`
-
-	APIKey string `yaml:"-"`
 }
 
 func (g GRPCConfig) Address() string {
