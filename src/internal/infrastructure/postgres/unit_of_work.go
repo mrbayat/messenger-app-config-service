@@ -6,6 +6,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"app-config-service/internal/application/port"
+	"app-config-service/internal/infrastructure/postgres/repo"
 )
 
 type UnitOfWork struct {
@@ -25,9 +26,27 @@ func (u *UnitOfWork) Do(ctx context.Context, fn func(ctx context.Context, repos 
 }
 
 type txRepoSet struct {
-	ex Executor
+	bundles        *repo.BundleRepo
+	settings       *repo.SettingRepo
+	revisions      *repo.RevisionRepo
+	activeVersions *repo.ActiveVersionRepo
+	featureFlags   *repo.FeatureFlagRepo
 }
 
-func newTxRepoSet(ex Executor) *txRepoSet {
-	return &txRepoSet{ex: ex}
+var _ port.TxRepos = (*txRepoSet)(nil)
+
+func newTxRepoSet(ex repo.Executor) *txRepoSet {
+	return &txRepoSet{
+		bundles:        repo.NewBundleRepo(ex),
+		settings:       repo.NewSettingRepo(ex),
+		revisions:      repo.NewRevisionRepo(ex),
+		activeVersions: repo.NewActiveVersionRepo(ex),
+		featureFlags:   repo.NewFeatureFlagRepo(ex),
+	}
 }
+
+func (s *txRepoSet) Bundles() port.BundleRepository               { return s.bundles }
+func (s *txRepoSet) Settings() port.SettingRepository             { return s.settings }
+func (s *txRepoSet) Revisions() port.RevisionRepository           { return s.revisions }
+func (s *txRepoSet) ActiveVersions() port.ActiveVersionRepository { return s.activeVersions }
+func (s *txRepoSet) FeatureFlags() port.FeatureFlagRepository     { return s.featureFlags }

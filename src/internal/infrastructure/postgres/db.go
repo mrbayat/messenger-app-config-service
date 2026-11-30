@@ -163,6 +163,11 @@ func (db *DB) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
 	return cancellableRow{row: db.replica.QueryRow(ctx, sql, args...), cancel: cancel}
 }
 
+func (db *DB) QueryRowPrimary(ctx context.Context, sql string, args ...any) pgx.Row {
+	ctx, cancel := db.withQueryTimeout(ctx)
+	return cancellableRow{row: db.primary.QueryRow(ctx, sql, args...), cancel: cancel}
+}
+
 func (db *DB) SendBatch(ctx context.Context, b *pgx.Batch) pgx.BatchResults {
 	ctx, cancel := db.withQueryTimeout(ctx)
 	br := db.primary.SendBatch(ctx, b)
