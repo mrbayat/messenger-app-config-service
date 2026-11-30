@@ -6,10 +6,14 @@ import (
 	"fmt"
 	"net"
 
+	appclientconfig "app-config-service/internal/application/clientconfig"
 	apphealth "app-config-service/internal/application/health"
 	"app-config-service/internal/application/port"
 	"app-config-service/internal/infrastructure/config"
+	"app-config-service/internal/infrastructure/postgres/repo"
+	"app-config-service/internal/infrastructure/redis"
 	grpciface "app-config-service/internal/interfaces/grpc"
+	grpcclientconfig "app-config-service/internal/interfaces/grpc/clientconfig"
 )
 
 func (a *App) initHealthChecker() {
@@ -33,7 +37,15 @@ func (a *App) initGRPC() error {
 		return fmt.Errorf("listen grpc %s: %w", addr, err)
 	}
 
-	srv := grpciface.NewServer(mapGRPCConfig(a.cfg.GRPC), a.healthChecker)
+	activeRepo := repo.NewActiveVersionRepo(a.postgres)
+	configCache := redis.NewConfigCache(a.redis, a.cfg.Redis.ActiveConfigTTL.Duration())
+	getActiveUC := appclientconfig.NewGetActive(activeRepo, configCache)
+	clientConfigHandler := grpcclientconfig.NewHandler(getActiveUC)
+
+	srv := grpciface.NewServer(mapGRPCConfig(a.cfg.GRPC), grpciface.Services{
+		Health:       a.healthChecker,
+		ClientConfig: clientConfigHandler,
+	})
 	a.grpcServer = srv
 	a.grpcListener = lis
 
