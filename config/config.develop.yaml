@@ -1,0 +1,62 @@
+server:
+  boot_timeout: 60s
+  shutdown_timeout: 30s
+
+identity:
+  service_name: app-config-service
+  environment: develop
+
+otel:
+  service_name: app-config-service
+  namespace: messaging
+  deployment_environment: develop
+  otlp_insecure: true
+  traces_sampler_arg: 1.0
+
+grpc:
+  host: 0.0.0.0
+  port: 50051
+  max_recv_msg_size: 4194304
+  max_send_msg_size: 4194304
+  max_concurrent_streams: 1000
+  reflection_enabled: true
+  keepalive_time: 2m
+  keepalive_timeout: 20s
+  keepalive_min_time: 30s
+  keepalive_permit_without_stream: true
+
+health:
+  probe_timeout: 3s
+
+redis:
+  dial_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s
+  pool_size: 50
+  max_retries: 3
+
+postgres:
+  primary:
+    database: messenger_app_config
+    sslmode: disable
+    max_conns: 20
+    min_conns: 2
+    max_conn_lifetime: 30m
+    max_conn_idle_time: 5m
+    health_check_period: 30s
+    connect_timeout: 5s
+  replica:
+    database: messenger_app_config
+    sslmode: disable
+    max_conns: 40
+    min_conns: 4
+    max_conn_lifetime: 30m
+    max_conn_idle_time: 5m
+    health_check_period: 30s
+    connect_timeout: 5s
+  application_name: app-config-service
+  default_query_timeout: 5s
+  default_transaction_timeout: 15s
+  log_slow_query_duration: 500ms
+  enable_query_logging: false
+  enable_pool_stats: true
