@@ -1,0 +1,22 @@
+{
+  "name": "app-config-service-integration-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=4 tests/*.test.js",
+    "test:health": "node --test tests/health.test.js",
+    "test:auth": "node --test tests/auth.test.js",
+    "test:config": "node --test tests/client-config.test.js",
+    "test:cache": "node --test tests/redis-cache.test.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@grpc/proto-loader": "^0.7.13",
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1"
+  }
+}

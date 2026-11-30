@@ -1,4 +1,4 @@
-.PHONY: build build-migrate run configcheck health test vet fmt proto migrate-up migrate-down migrate-version migrate-force migrate-goto clean
+.PHONY: build build-migrate run configcheck health test integration-test vet fmt proto migrate-up migrate-down migrate-version migrate-force migrate-goto clean
 
 BINARY := bin/app-config-service
 MIGRATE_BINARY := bin/migrate
@@ -22,6 +22,9 @@ health:
 
 test:
 	@cd src && go test -race -count=1 ./...
+
+integration-test:
+	@cd tests/integration && npm test
 
 vet:
 	@cd src && go vet ./...
