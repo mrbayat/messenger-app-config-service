@@ -1,0 +1,51 @@
+.PHONY: build build-migrate run configcheck health test vet fmt proto migrate-up migrate-down migrate-version migrate-force migrate-goto clean
+
+BINARY := bin/app-config-service
+MIGRATE_BINARY := bin/migrate
+
+build:
+	@mkdir -p bin
+	@cd src && go build -o ../$(BINARY) ./cmd/server
+
+build-migrate:
+	@mkdir -p bin
+	@cd src && go build -o ../$(MIGRATE_BINARY) ./cmd/migrate
+
+run:
+	@cd src && go run ./cmd/server
+
+configcheck:
+	@cd src && go run ./cmd/configcheck
+
+health:
+	@GRPC_PORT=$${GRPC_PORT:-9096} ./$(BINARY) health
+
+test:
+	@cd src && go test -race -count=1 ./...
+
+vet:
+	@cd src && go vet ./...
+
+fmt:
+	@cd src && gofmt -s -w ./cmd ./internal
+
+proto:
+	@echo "no proto files configured yet"
+
+migrate-up:
+	@cd src && go run ./cmd/migrate -cmd up -path file://migrations
+
+migrate-down:
+	@cd src && go run ./cmd/migrate -cmd down -path file://migrations $(if $(STEPS),-arg $(STEPS),)
+
+migrate-version:
+	@cd src && go run ./cmd/migrate -cmd version -path file://migrations
+
+migrate-force:
+	@cd src && go run ./cmd/migrate -cmd force -path file://migrations -arg $(VERSION)
+
+migrate-goto:
+	@cd src && go run ./cmd/migrate -cmd goto -path file://migrations -arg $(VERSION)
+
+clean:
+	@rm -rf bin

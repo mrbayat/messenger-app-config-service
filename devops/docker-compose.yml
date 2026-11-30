@@ -1,0 +1,48 @@
+services:
+  app-config-service:
+    image: APPLICATION_IMAGE
+    restart: always
+    networks:
+      - shared_network
+    environment:
+      APP_ENV: ${APP_ENV}
+      CONFKIT_SERVICE: ${CONFKIT_SERVICE}
+      VAULT_ADDR: ${VAULT_ADDR}
+      CONFKIT_PREFIX: ${CONFKIT_PREFIX}
+      CONFKIT_KV_MOUNT: ${CONFKIT_KV_MOUNT}
+      VAULT_ROLE_ID: ${VAULT_ROLE_ID}
+    healthcheck:
+      test: ["CMD", "./app-config-service", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    secrets:
+      - source: app_config_secret_id
+        target: /run/secrets/vault_secret_id
+
+  app-config-migrate:
+    image: APPLICATION_IMAGE
+    container_name: app-config-migrate
+    restart: "no"
+    networks:
+      - shared_network
+    environment:
+      APP_ENV: ${APP_ENV}
+      CONFKIT_SERVICE: ${CONFKIT_SERVICE}
+      VAULT_ADDR: ${VAULT_ADDR}
+      CONFKIT_PREFIX: ${CONFKIT_PREFIX}
+      CONFKIT_KV_MOUNT: ${CONFKIT_KV_MOUNT}
+      VAULT_ROLE_ID: ${VAULT_ROLE_ID}
+    command: ["./migrate", "-cmd", "up", "-path", "file://migrations"]
+    secrets:
+      - source: app_config_secret_id
+        target: /run/secrets/vault_secret_id
+
+secrets:
+  app_config_secret_id:
+    file: /opt/messenger/secrets/app-config-service
+
+networks:
+  shared_network:
+    external: true
