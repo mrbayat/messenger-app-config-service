@@ -48,9 +48,6 @@ func TestConfigCache_NilClientSafe(t *testing.T) {
 	if err := c.SetActiveBundle(ctx, config.PlatformAndroid, &config.Bundle{Version: 1}); err != nil {
 		t.Fatalf("SetActiveBundle(nil client) = %v, want nil", err)
 	}
-	if err := c.DeleteActiveBundle(ctx, config.PlatformAndroid); err != nil {
-		t.Fatalf("DeleteActiveBundle(nil client) = %v, want nil", err)
-	}
 }
 
 func TestConfigCache_BundleJSONRoundTrip(t *testing.T) {

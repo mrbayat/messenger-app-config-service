@@ -70,13 +70,3 @@ func (c *ConfigCache) SetActiveBundle(ctx context.Context, platform config.Platf
 	}
 	return nil
 }
-
-func (c *ConfigCache) DeleteActiveBundle(ctx context.Context, platform config.Platform) error {
-	if c == nil || c.client == nil || c.client.Raw() == nil {
-		return nil
-	}
-	if err := c.client.Raw().Del(ctx, activeConfigKey(platform)).Err(); err != nil {
-		return fmt.Errorf("redis delete active config: %w", err)
-	}
-	return nil
-}

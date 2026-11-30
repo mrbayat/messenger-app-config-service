@@ -4,11 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
 	"google.golang.org/grpc/metadata"
 
 	clientconfigv1 "app-config-service/gen/proto/clientconfig/v1"
@@ -25,20 +23,8 @@ type fakeActiveVersionRepo struct {
 
 var _ port.ActiveVersionRepository = (*fakeActiveVersionRepo)(nil)
 
-func (f *fakeActiveVersionRepo) GetByPlatform(context.Context, config.Platform) (*config.ActiveVersion, error) {
-	return nil, errors.New("not implemented")
-}
-
 func (f *fakeActiveVersionRepo) GetActiveBundleByPlatform(context.Context, config.Platform) (*config.Bundle, error) {
 	return f.bundle, f.err
-}
-
-func (f *fakeActiveVersionRepo) ListAll(context.Context) ([]*config.ActiveVersion, error) {
-	return nil, errors.New("not implemented")
-}
-
-func (f *fakeActiveVersionRepo) Upsert(context.Context, config.Platform, uuid.UUID) (*config.ActiveVersion, error) {
-	return nil, errors.New("not implemented")
 }
 
 func ctxWithPlatform(platform string) context.Context {

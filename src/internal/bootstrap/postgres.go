@@ -14,7 +14,6 @@ func (a *App) initPostgres(ctx context.Context) error {
 		return fmt.Errorf("init postgres: %w", err)
 	}
 	a.postgres = db
-	a.uow = postgres.NewUnitOfWork(db)
 	a.lifecycle.Register("postgres", func(context.Context) error {
 		return db.Close()
 	})

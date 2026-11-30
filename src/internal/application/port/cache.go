@@ -14,5 +14,4 @@ type CacheHealth interface {
 type ActiveConfigCache interface {
 	GetActiveBundle(ctx context.Context, platform config.Platform) (*config.Bundle, bool, error)
 	SetActiveBundle(ctx context.Context, platform config.Platform, bundle *config.Bundle) error
-	DeleteActiveBundle(ctx context.Context, platform config.Platform) error
 }

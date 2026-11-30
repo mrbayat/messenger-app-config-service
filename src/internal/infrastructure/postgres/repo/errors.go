@@ -2,7 +2,6 @@ package repo
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	"github.com/jackc/pgx/v5"
@@ -11,28 +10,12 @@ import (
 	domerr "app-config-service/internal/domain/errors"
 )
 
-const (
-	defaultPageLimit = 50
-	maxPageLimit     = 200
-)
-
 type Executor interface {
-	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
-	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-	SendBatch(ctx context.Context, b *pgx.Batch) pgx.BatchResults
-	CopyFrom(ctx context.Context, table pgx.Identifier, cols []string, src pgx.CopyFromSource) (int64, error)
 }
 
-type primaryRowQuerier interface {
-	QueryRowPrimary(ctx context.Context, sql string, args ...any) pgx.Row
-}
-
-func queryRowWrite(ctx context.Context, ex Executor, sql string, args ...any) pgx.Row {
-	if pq, ok := ex.(primaryRowQuerier); ok {
-		return pq.QueryRowPrimary(ctx, sql, args...)
-	}
-	return ex.QueryRow(ctx, sql, args...)
+type rowScanner interface {
+	Scan(dest ...any) error
 }
 
 func mapPGError(err error, resource string) error {
@@ -68,24 +51,4 @@ func mapPGError(err error, resource string) error {
 		Message: "database error for " + resource,
 		Err:     err,
 	}
-}
-
-func normalizePagination(limit, offset int) (int, int) {
-	if limit <= 0 {
-		limit = defaultPageLimit
-	}
-	if limit > maxPageLimit {
-		limit = maxPageLimit
-	}
-	if offset < 0 {
-		offset = 0
-	}
-	return limit, offset
-}
-
-func defaultJSONObject(raw json.RawMessage) []byte {
-	if len(raw) == 0 {
-		return []byte("{}")
-	}
-	return raw
 }

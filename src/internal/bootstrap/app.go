@@ -12,7 +12,6 @@ import (
 	"google.golang.org/grpc"
 
 	apphealth "app-config-service/internal/application/health"
-	"app-config-service/internal/application/port"
 	"app-config-service/internal/infrastructure/config"
 	"app-config-service/internal/infrastructure/postgres"
 	"app-config-service/internal/infrastructure/redis"
@@ -23,7 +22,6 @@ type App struct {
 	lifecycle     *Lifecycle
 	redis         *redis.Client
 	postgres      *postgres.DB
-	uow           port.UnitOfWork
 	healthChecker *apphealth.Checker
 	grpcServer    *grpc.Server
 	grpcListener  net.Listener

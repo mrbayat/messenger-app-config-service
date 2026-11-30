@@ -27,10 +27,7 @@ type DB struct {
 	closeOnce sync.Once
 }
 
-var (
-	_ Executor            = (*DB)(nil)
-	_ port.DatabaseHealth = (*DB)(nil)
-)
+var _ port.DatabaseHealth = (*DB)(nil)
 
 func New(ctx context.Context, cfg Config) (*DB, error) {
 	if err := cfg.Validate(); err != nil {
@@ -161,11 +158,6 @@ func (db *DB) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, err
 func (db *DB) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
 	ctx, cancel := db.withQueryTimeout(ctx)
 	return cancellableRow{row: db.replica.QueryRow(ctx, sql, args...), cancel: cancel}
-}
-
-func (db *DB) QueryRowPrimary(ctx context.Context, sql string, args ...any) pgx.Row {
-	ctx, cancel := db.withQueryTimeout(ctx)
-	return cancellableRow{row: db.primary.QueryRow(ctx, sql, args...), cancel: cancel}
 }
 
 func (db *DB) SendBatch(ctx context.Context, b *pgx.Batch) pgx.BatchResults {
