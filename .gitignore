@@ -14,8 +14,6 @@ vendor/
 .env.*
 !.env.example
 secrets/
-run.local.sh
-
 bin/
 build/
 dist/

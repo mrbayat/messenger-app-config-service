@@ -12,10 +12,10 @@ build-migrate:
 	@cd src && go build -o ../$(MIGRATE_BINARY) ./cmd/migrate
 
 run:
-	@cd src && go run ./cmd/server
+	@./src/run.local.sh
 
 configcheck:
-	@cd src && go run ./cmd/configcheck
+	@./src/run.local.sh go run ./cmd/configcheck
 
 health:
 	@GRPC_PORT=$${GRPC_PORT:-9096} ./$(BINARY) health
@@ -41,19 +41,19 @@ proto:
 		src/proto/clientconfig/v1/client_config.proto
 
 migrate-up:
-	@cd src && go run ./cmd/migrate -cmd up -path file://migrations
+	@./src/run.local.sh go run ./cmd/migrate -cmd up -path file://migrations
 
 migrate-down:
-	@cd src && go run ./cmd/migrate -cmd down -path file://migrations $(if $(STEPS),-arg $(STEPS),)
+	@./src/run.local.sh go run ./cmd/migrate -cmd down -path file://migrations $(if $(STEPS),-arg $(STEPS),)
 
 migrate-version:
-	@cd src && go run ./cmd/migrate -cmd version -path file://migrations
+	@./src/run.local.sh go run ./cmd/migrate -cmd version -path file://migrations
 
 migrate-force:
-	@cd src && go run ./cmd/migrate -cmd force -path file://migrations -arg $(VERSION)
+	@./src/run.local.sh go run ./cmd/migrate -cmd force -path file://migrations -arg $(VERSION)
 
 migrate-goto:
-	@cd src && go run ./cmd/migrate -cmd goto -path file://migrations -arg $(VERSION)
+	@./src/run.local.sh go run ./cmd/migrate -cmd goto -path file://migrations -arg $(VERSION)
 
 clean:
 	@rm -rf bin
