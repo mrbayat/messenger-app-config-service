@@ -10,8 +10,10 @@ import (
 	"time"
 
 	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	pgmigrate "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/matfagroup/confkit"
 
 	"app-config-service/internal/bootstrap"
@@ -44,7 +46,23 @@ func main() {
 		*command, cfg.YAMLPath,
 		cfg.Postgres.Primary.Host, cfg.Postgres.Primary.Port, cfg.Postgres.Primary.Database)
 
-	m, err := migrate.New(*migrationsPath, pgCfg.PrimaryDSN())
+	connCfg, err := pgx.ParseConfig(pgCfg.PrimaryDSN())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Failed to parse postgres DSN: %v\n", err)
+		os.Exit(1)
+	}
+	connCfg.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+
+	sqlDB := stdlib.OpenDB(*connCfg)
+	defer func() { _ = sqlDB.Close() }()
+
+	driver, err := pgmigrate.WithInstance(sqlDB, &pgmigrate.Config{})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Failed to initialize postgres migration driver: %v\n", err)
+		os.Exit(1)
+	}
+
+	m, err := migrate.NewWithDatabaseInstance(*migrationsPath, cfg.Postgres.Primary.Database, driver)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Failed to initialize migrator: %v\n", err)
 		os.Exit(1)
@@ -53,8 +71,15 @@ func main() {
 
 	switch *command {
 	case "up":
-		if err := m.Up(); err != nil && err != migrate.ErrNoChange {
+		err := m.Up()
+		if err != nil && err != migrate.ErrNoChange {
 			exitErr(err)
+		}
+		if err == migrate.ErrNoChange {
+			fmt.Println("migrate: no change")
+		} else {
+			v, dirty, _ := m.Version()
+			fmt.Printf("migrate: applied successfully version=%d dirty=%t\n", v, dirty)
 		}
 	case "down":
 		var err error

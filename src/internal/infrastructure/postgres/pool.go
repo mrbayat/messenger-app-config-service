@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -39,6 +40,8 @@ func buildPool(ctx context.Context, role poolRole, node NodeConfig, tuning PoolT
 	if tuning.MaxConnLifetime > 0 {
 		cfg.MaxConnLifetimeJitter = tuning.MaxConnLifetime / 10
 	}
+
+	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
 
 	if cfg.ConnConfig.RuntimeParams == nil {
 		cfg.ConnConfig.RuntimeParams = make(map[string]string)

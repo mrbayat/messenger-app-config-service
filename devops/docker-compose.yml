@@ -17,6 +17,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+    depends_on:
+      app-config-migrate:
+        condition: service_completed_successfully
     secrets:
       - source: app_config_secret_id
         target: /run/secrets/vault_secret_id
