@@ -63,11 +63,12 @@ type HealthConfig struct {
 }
 
 type RedisConfig struct {
-	DialTimeout  Duration `yaml:"dial_timeout"`
-	ReadTimeout  Duration `yaml:"read_timeout"`
-	WriteTimeout Duration `yaml:"write_timeout"`
-	PoolSize     int      `yaml:"pool_size"`
-	MaxRetries   int      `yaml:"max_retries"`
+	DialTimeout     Duration `yaml:"dial_timeout"`
+	ReadTimeout     Duration `yaml:"read_timeout"`
+	WriteTimeout    Duration `yaml:"write_timeout"`
+	ActiveConfigTTL Duration `yaml:"active_config_ttl"`
+	PoolSize        int      `yaml:"pool_size"`
+	MaxRetries      int      `yaml:"max_retries"`
 
 	Host     string `yaml:"-"`
 	Port     int    `yaml:"-"`

@@ -32,6 +32,7 @@ redis:
   dial_timeout: 5s
   read_timeout: 3s
   write_timeout: 3s
+  active_config_ttl: 24h
   pool_size: 50
   max_retries: 3
 

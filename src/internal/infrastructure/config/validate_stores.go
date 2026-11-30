@@ -34,6 +34,9 @@ func (r RedisConfig) validate() []string {
 	if r.WriteTimeout.Duration() <= 0 {
 		errs = append(errs, "redis.write_timeout must be > 0")
 	}
+	if r.ActiveConfigTTL.Duration() <= 0 {
+		errs = append(errs, "redis.active_config_ttl must be > 0")
+	}
 	return errs
 }
 
