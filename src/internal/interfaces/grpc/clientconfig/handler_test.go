@@ -56,7 +56,7 @@ func TestHandler_GetActiveClientConfig(t *testing.T) {
 		if resp.GetNotModified() {
 			t.Fatalf("expected NotModified == false")
 		}
-		if resp.GetEtag() != `"config-3"` || resp.GetVersion() != 3 || resp.GetPlatform() != "android" {
+		if resp.GetEtag() != "config-3" || resp.GetVersion() != 3 || resp.GetPlatform() != "android" {
 			t.Fatalf("unexpected metadata: %+v", resp)
 		}
 		if resp.GetPublishedAt() == nil || !resp.GetPublishedAt().AsTime().Equal(now) {
@@ -79,7 +79,7 @@ func TestHandler_GetActiveClientConfig(t *testing.T) {
 		if !resp.GetNotModified() {
 			t.Fatalf("expected NotModified == true")
 		}
-		if resp.GetEtag() != `"config-3"` || resp.GetVersion() != 3 || resp.GetPlatform() != "android" {
+		if resp.GetEtag() != "config-3" || resp.GetVersion() != 3 || resp.GetPlatform() != "android" {
 			t.Fatalf("unexpected metadata: %+v", resp)
 		}
 		if resp.GetPublishedAt() != nil || resp.GetConfigJson() != nil {

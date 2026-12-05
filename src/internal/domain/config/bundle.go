@@ -44,5 +44,5 @@ func (b *Bundle) ETag() string {
 	if b == nil {
 		return ""
 	}
-	return fmt.Sprintf("\"config-%d\"", b.Version)
+	return fmt.Sprintf("config-%d", b.Version)
 }

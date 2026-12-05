@@ -91,8 +91,8 @@ func TestBundleStatusAndETag(t *testing.T) {
 	}
 
 	b := &Bundle{Version: 42}
-	if got := b.ETag(); got != "\"config-42\"" {
-		t.Fatalf("ETag() = %q, want %q", got, "\"config-42\"")
+	if got := b.ETag(); got != "config-42" {
+		t.Fatalf("ETag() = %q, want %q", got, "config-42")
 	}
 
 	var nilBundle *Bundle

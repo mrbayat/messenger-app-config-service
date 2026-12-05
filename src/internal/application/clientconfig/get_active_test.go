@@ -73,7 +73,7 @@ func TestGetActive_Execute(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if out.NotModified != tc.wantNotMod || out.Platform != android || out.Version != 7 || out.ETag != `"config-7"` {
+			if out.NotModified != tc.wantNotMod || out.Platform != android || out.Version != 7 || out.ETag != "config-7" {
 				t.Fatalf("unexpected output: %+v", out)
 			}
 			if tc.wantNotMod {
@@ -158,7 +158,7 @@ func TestGetActive_CacheBehavior(t *testing.T) {
 			if tc.cache.setCalls != tc.wantSetCalls {
 				t.Fatalf("cache.setCalls = %d, want %d", tc.cache.setCalls, tc.wantSetCalls)
 			}
-			if out.NotModified != tc.wantNotMod || out.Version != 5 || out.ETag != `"config-5"` {
+			if out.NotModified != tc.wantNotMod || out.Version != 5 || out.ETag != "config-5" {
 				t.Fatalf("unexpected output: %+v", out)
 			}
 			if tc.wantNotMod && out.Config != nil {
