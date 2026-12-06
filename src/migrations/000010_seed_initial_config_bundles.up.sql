@@ -22,30 +22,23 @@ VALUES
       },
       "media": {
         "image": {
-          "max_size": 10485760,
-          "max_width": 4096,
-          "max_height": 4096,
+          "max_size": 31457280,
           "allowed_formats": ["jpg", "jpeg", "png", "webp"]
         },
         "video": {
           "max_size": 104857600,
-          "max_duration": 300,
-          "max_width": 4096,
-          "max_height": 2160,
           "allowed_formats": ["mp4", "mov"]
         },
         "audio": {
-          "max_size": 52428800,
-          "max_duration": 3600,
+          "max_size": 104857600,
           "allowed_formats": ["mp3", "m4a", "aac", "ogg"]
         },
         "voice": {
-          "max_size": 20971520,
-          "max_duration": 600,
+          "max_size": 104857600,
           "allowed_formats": ["ogg", "m4a"]
         },
         "file": {
-          "max_size": 52428800,
+          "max_size": 104857600,
           "retention_days": 60,
           "allowed_formats": ["pdf", "doc", "docx", "xls", "xlsx", "zip", "rar", "txt"]
         }
@@ -112,30 +105,23 @@ VALUES
       },
       "media": {
         "image": {
-          "max_size": 10485760,
-          "max_width": 4096,
-          "max_height": 4096,
+          "max_size": 31457280,
           "allowed_formats": ["jpg", "jpeg", "png", "webp"]
         },
         "video": {
           "max_size": 104857600,
-          "max_duration": 300,
-          "max_width": 4096,
-          "max_height": 2160,
           "allowed_formats": ["mp4", "mov"]
         },
         "audio": {
-          "max_size": 52428800,
-          "max_duration": 3600,
+          "max_size": 104857600,
           "allowed_formats": ["mp3", "m4a", "aac", "ogg"]
         },
         "voice": {
-          "max_size": 20971520,
-          "max_duration": 600,
+          "max_size": 104857600,
           "allowed_formats": ["ogg", "m4a"]
         },
         "file": {
-          "max_size": 52428800,
+          "max_size": 104857600,
           "retention_days": 60,
           "allowed_formats": ["pdf", "doc", "docx", "xls", "xlsx", "zip", "rar", "txt"]
         }
@@ -202,30 +188,23 @@ VALUES
       },
       "media": {
         "image": {
-          "max_size": 10485760,
-          "max_width": 4096,
-          "max_height": 4096,
+          "max_size": 31457280,
           "allowed_formats": ["jpg", "jpeg", "png", "webp"]
         },
         "video": {
           "max_size": 104857600,
-          "max_duration": 300,
-          "max_width": 4096,
-          "max_height": 2160,
           "allowed_formats": ["mp4", "mov"]
         },
         "audio": {
-          "max_size": 52428800,
-          "max_duration": 3600,
+          "max_size": 104857600,
           "allowed_formats": ["mp3", "m4a", "aac", "ogg"]
         },
         "voice": {
-          "max_size": 20971520,
-          "max_duration": 600,
+          "max_size": 104857600,
           "allowed_formats": ["ogg", "m4a"]
         },
         "file": {
-          "max_size": 52428800,
+          "max_size": 104857600,
           "retention_days": 60,
           "allowed_formats": ["pdf", "doc", "docx", "xls", "xlsx", "zip", "rar", "txt"]
         }
@@ -292,30 +271,23 @@ VALUES
       },
       "media": {
         "image": {
-          "max_size": 10485760,
-          "max_width": 4096,
-          "max_height": 4096,
+          "max_size": 31457280,
           "allowed_formats": ["jpg", "jpeg", "png", "webp"]
         },
         "video": {
           "max_size": 104857600,
-          "max_duration": 300,
-          "max_width": 4096,
-          "max_height": 2160,
           "allowed_formats": ["mp4", "mov"]
         },
         "audio": {
-          "max_size": 52428800,
-          "max_duration": 3600,
+          "max_size": 104857600,
           "allowed_formats": ["mp3", "m4a", "aac", "ogg"]
         },
         "voice": {
-          "max_size": 20971520,
-          "max_duration": 600,
+          "max_size": 104857600,
           "allowed_formats": ["ogg", "m4a"]
         },
         "file": {
-          "max_size": 52428800,
+          "max_size": 104857600,
           "retention_days": 60,
           "allowed_formats": ["pdf", "doc", "docx", "xls", "xlsx", "zip", "rar", "txt"]
         }
