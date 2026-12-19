@@ -20,6 +20,24 @@ VALUES
           "message_info_window_days": 7
         }
       },
+      "device_sync": {
+        "direct": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        },
+        "group": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        }
+      },
       "media": {
         "image": {
           "max_size": 31457280,
@@ -101,6 +119,24 @@ VALUES
           "max_delete_time": 172800,
           "max_members": 500,
           "message_info_window_days": 7
+        }
+      },
+      "device_sync": {
+        "direct": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        },
+        "group": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
         }
       },
       "media": {
@@ -186,6 +222,24 @@ VALUES
           "message_info_window_days": 7
         }
       },
+      "device_sync": {
+        "direct": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        },
+        "group": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        }
+      },
       "media": {
         "image": {
           "max_size": 31457280,
@@ -267,6 +321,24 @@ VALUES
           "max_delete_time": 172800,
           "max_members": 500,
           "message_info_window_days": 7
+        }
+      },
+      "device_sync": {
+        "direct": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
+        },
+        "group": {
+          "tiers": [
+            { "max_age_days": 15, "message_count": 40 },
+            { "max_age_days": 30, "message_count": 25 },
+            { "max_age_days": 60, "message_count": 15 }
+          ],
+          "default_message_count": 2
         }
       },
       "media": {
