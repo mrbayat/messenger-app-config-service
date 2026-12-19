@@ -55,11 +55,11 @@ VALUES
         "max_attempts": 0
       },
       "links": {
-        "website": "https://example.com",
-        "help": "https://example.com/help",
-        "support": "https://example.com/support",
-        "terms": "https://example.com/terms",
-        "privacy": "https://example.com/privacy"
+        "website": "https://qmsgr.ir/",
+        "help": "https://qmsgr.ir/",
+        "support": "https://qmsgr.ir/",
+        "terms": "https://qmsgr.ir/",
+        "privacy": "https://qmsgr.ir/"
       },
       "features": {
         "group_polls": true,
@@ -138,11 +138,11 @@ VALUES
         "max_attempts": 0
       },
       "links": {
-        "website": "https://example.com",
-        "help": "https://example.com/help",
-        "support": "https://example.com/support",
-        "terms": "https://example.com/terms",
-        "privacy": "https://example.com/privacy"
+        "website": "https://qmsgr.ir/",
+        "help": "https://qmsgr.ir/",
+        "support": "https://qmsgr.ir/",
+        "terms": "https://qmsgr.ir/",
+        "privacy": "https://qmsgr.ir/"
       },
       "features": {
         "group_polls": false,
@@ -221,11 +221,11 @@ VALUES
         "max_attempts": 0
       },
       "links": {
-        "website": "https://example.com",
-        "help": "https://example.com/help",
-        "support": "https://example.com/support",
-        "terms": "https://example.com/terms",
-        "privacy": "https://example.com/privacy"
+        "website": "https://qmsgr.ir/",
+        "help": "https://qmsgr.ir/",
+        "support": "https://qmsgr.ir/",
+        "terms": "https://qmsgr.ir/",
+        "privacy": "https://qmsgr.ir/"
       },
       "features": {
         "group_polls": true,
@@ -304,11 +304,11 @@ VALUES
         "max_attempts": 0
       },
       "links": {
-        "website": "https://example.com",
-        "help": "https://example.com/help",
-        "support": "https://example.com/support",
-        "terms": "https://example.com/terms",
-        "privacy": "https://example.com/privacy"
+        "website": "https://qmsgr.ir/",
+        "help": "https://qmsgr.ir/",
+        "support": "https://qmsgr.ir/",
+        "terms": "https://qmsgr.ir/",
+        "privacy": "https://qmsgr.ir/"
       },
       "features": {
         "group_polls": false,
